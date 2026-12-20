@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Desktop — your Android home screen, organized</title>
+<meta name="description" content="Smart Desktop sorts every app on your Android phone into clear folders, shows you the result before anything changes, and lets you undo with one tap. Everything stays on your device.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%233b5bdb'/><rect x='14' y='14' width='15' height='15' rx='4' fill='white'/><rect x='35' y='14' width='15' height='15' rx='4' fill='white' opacity='.7'/><rect x='14' y='35' width='15' height='15' rx='4' fill='white' opacity='.7'/><rect x='35' y='35' width='15' height='15' rx='4' fill='white'/></svg>">
+<style>
+  :root {
+    --bg: #f7f8fb; --surface: #ffffff; --ink: #14171f; --muted: #5b6272; --line: #e3e6ee;
+    --accent: #3b5bdb; --accent-soft: #e8edff; --good: #2b8a3e;
+    --radius: 18px; --max: 1080px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1117; --surface: #181b24; --ink: #eef0f6; --muted: #a1a8b8; --line: #2a2f3c; --accent: #7c95ff; --accent-soft: #1f2640; --good: #69db7c; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .logo { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 7px; }
+  .logo i { background: #fff; border-radius: 2px; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+  @media (max-width: 720px) { nav { display: none; } }
+
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding: 48px 0 72px; }
+  @media (max-width: 880px) { .hero { grid-template-columns: 1fr; } }
+  .eyebrow { display: inline-block; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; letter-spacing: .02em; padding: 5px 12px; border-radius: 99px; }
+  h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.05; letter-spacing: -.025em; margin: 18px 0 18px; }
+  .lead { font-size: 20px; color: var(--muted); max-width: 34ch; margin: 0 0 28px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 12px; font-weight: 600; text-decoration: none; font-size: 16px; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+  .note { font-size: 14px; color: var(--muted); margin-top: 14px; }
+
+  /* Phone mockups */
+  .phones { display: flex; gap: 18px; justify-content: center; align-items: flex-end; }
+  .phone { width: 210px; aspect-ratio: 9/19; border-radius: 30px; background: #1d2130; padding: 9px; box-shadow: 0 24px 48px -20px rgba(20,30,70,.35); position: relative; }
+  .phone.small { width: 170px; opacity: .92; }
+  .screen { width: 100%; height: 100%; border-radius: 23px; overflow: hidden; padding: 30px 12px 12px; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: min-content; gap: 12px 8px; align-content: start; }
+  .screen.before { background: linear-gradient(160deg, #c9d3ea, #e9d6d6); }
+  .screen.after { background: linear-gradient(160deg, #b9c8f0, #e5d5ee); }
+  .app { aspect-ratio: 1; border-radius: 26%; }
+  .folder { aspect-ratio: 1; border-radius: 26%; background: rgba(255,255,255,.55); display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 5px; }
+  .folder i { border-radius: 30%; }
+  .lbl { grid-column: span 1; }
+  .tag { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .c1{background:#e8590c}.c2{background:#1c7ed6}.c3{background:#37b24d}.c4{background:#ae3ec9}.c5{background:#f59f00}.c6{background:#0ca678}.c7{background:#e03131}.c8{background:#4263eb}.c9{background:#495057}.c10{background:#d6336c}
+
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(28px, 3.6vw, 38px); letter-spacing: -.02em; line-height: 1.15; margin: 0 0 14px; }
+  .sub { color: var(--muted); font-size: 18px; max-width: 60ch; margin: 0 0 40px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: s; }
+  @media (max-width: 880px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+  .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-bottom: 14px; }
+  .step h3, .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p, .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .ico { font-size: 24px; margin-bottom: 10px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 8px; }
+  @media (max-width: 720px) { .stats { grid-template-columns: 1fr 1fr; } }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .stat b { display: block; font-size: 34px; letter-spacing: -.02em; }
+  .stat span { color: var(--muted); font-size: 14.5px; }
+
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 720px) { .modes { grid-template-columns: 1fr; } }
+  .mode { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+  .mode h3 { margin: 0 0 4px; }
+  .mode .for { color: var(--accent); font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+  .mode ul, .honest ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .mode li, .honest li { margin: 6px 0; }
+
+  .privacy { background: var(--accent-soft); border-radius: 24px; padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  @media (max-width: 720px) { .privacy { grid-template-columns: 1fr; padding: 28px; } }
+  .privacy ul { list-style: none; padding: 0; margin: 0; }
+  .privacy li { padding: 8px 0 8px 30px; position: relative; }
+  .privacy li::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+
+  .honest { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+  .he { direction: rtl; text-align: right; }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><span class="logo"><i></i><i></i><i></i><i></i></span>Smart Desktop</a>
+    <nav><a href="#how">How it works</a><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#modes">Modes</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Android · English &amp; עברית</span>
+      <h1>Your home screen, organized in one tap.</h1>
+      <p class="lead">Smart Desktop sorts every app into clear folders. You see the result before anything changes, and one tap undoes it.</p>
+      <div class="cta">
+        <a class="btn primary" href="#how">See how it works</a>
+        <a class="btn ghost" href="#privacy">Privacy first</a>
+      </div>
+      <p class="note">Works on Android 8 and newer. Everything runs on your phone, and nothing is uploaded.</p>
+    </div>
+    <div class="phones" aria-label="Before and after illustration of a home screen">
+      <div class="phone small"><span class="tag">Before · 9 pages</span>
+        <div class="screen before">
+          <i class="app c1"></i><i class="app c4"></i><i class="app c2"></i><i class="app c7"></i>
+          <i class="app c6"></i><i class="app c9"></i><i class="app c5"></i><i class="app c3"></i>
+          <i class="app c8"></i><i class="app c10"></i><i class="app c1"></i><i class="app c6"></i>
+          <i class="app c3"></i><i class="app c5"></i><i class="app c2"></i><i class="app c4"></i>
+          <i class="app c7"></i><i class="app c8"></i><i class="app c9"></i><i class="app c10"></i>
+          <i class="app c2"></i><i class="app c6"></i><i class="app c1"></i><i class="app c5"></i>
+        </div>
+      </div>
+      <div class="phone"><span class="tag">After · 2 pages</span>
+        <div class="screen after">
+          <span class="folder"><i class="c3"></i><i class="c7"></i><i class="c8"></i><i class="c5"></i></span>
+          <span class="folder"><i class="c2"></i><i class="c10"></i><i class="c8"></i><i class="c4"></i></span>
+          <span class="folder"><i class="c9"></i><i class="c4"></i><i class="c10"></i><i class="c2"></i></span>
+          <span class="folder"><i class="c1"></i><i class="c6"></i><i class="c7"></i><i class="c7"></i></span>
+          <span class="folder"><i class="c7"></i><i class="c9"></i><i class="c7"></i><i class="c7"></i></span>
+          <span class="folder"><i class="c6"></i><i class="c8"></i><i class="c4"></i><i class="c4"></i></span>
+          <span class="folder"><i class="c9"></i><i class="c6"></i><i class="c9"></i><i class="c5"></i></span>
+          <span class="folder"><i class="c4"></i><i class="c6"></i><i class="c9"></i><i class="c5"></i></span>
+          <i class="app c5"></i><span class="folder"><i class="c9"></i><i class="c2"></i><i class="c5"></i><i class="c8"></i></span><i class="app c10"></i><i class="app c2"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="sub">Four steps, and you approve the important one.</p>
+  <div class="steps">
+    <div class="step"><h3>Scan</h3><p>It reads the list of apps installed on your phone, including any work profile, kept separate. The list never leaves the device.</p></div>
+    <div class="step"><h3>Classify</h3><p>Each app gets one of 27 categories, such as Communication, Banking, Games, Travel and Health. Each match has a confidence level, so uncertain apps are suggested, not forced.</p></div>
+    <div class="step"><h3>Preview</h3><p>A side-by-side Before and After shows the new folders, which apps move, and how many pages you save.</p></div>
+    <div class="step"><h3>Apply or undo</h3><p>Apply saves a backup first. Undo, redo and restore are always one tap away.</p></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2>Built for real phones with lots of apps</h2>
+  <p class="sub">Some features save time and others keep you in control. All of them respect what you've set up by hand.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">🧠</div><h3>Smart classification</h3><p>It combines several signals: a library of about 400 known apps (including Israeli ones), Android's own category, app-name keywords in English and Hebrew, and a small on-device model.</p></div>
+    <div class="card"><div class="ico">✋</div><h3>You stay in charge</h3><p>When you move an app to another category, it stays there. Locked icons, your own folders, widgets and the dock are never rearranged.</p></div>
+    <div class="card"><div class="ico">🔤</div><h3>Ten ways to sort</h3><p>A–Z that handles Hebrew and English properly, most used, recently used, install date, size, category or custom order. You can choose a different order for each folder.</p></div>
+    <div class="card"><div class="ico">📱</div><h3>Adapts to any screen</h3><p>The grid adjusts to phones, tablets, foldables and rotation, and no app goes missing when the layout changes.</p></div>
+    <div class="card"><div class="ico">🔁</div><h3>Keeps itself tidy</h3><p>A new app goes into its folder only when the match is certain. Removed apps are cleaned up. No battery-draining background service.</p></div>
+    <div class="card"><div class="ico">💾</div><h3>Backups you can trust</h3><p>Versioned snapshots and full undo/redo. You can export to a file and import it back; it's checked before anything changes, and there's crash recovery.</p></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>27</b><span>built-in categories, plus your own</span></div>
+    <div class="stat"><b>57 ms</b><span>to plan a 1,000-app layout</span></div>
+    <div class="stat"><b>9 → 2</b><span>home screen pages on a real 170-app phone</span></div>
+    <div class="stat"><b>0</b><span>apps uploaded, uninstalled or lost</span></div>
+  </div>
+</div></section>
+
+<section id="privacy"><div class="wrap">
+  <div class="privacy">
+    <div>
+      <h2>Private by design</h2>
+      <p class="sub" style="margin:0">Your list of apps says a lot about you, so it stays on your phone.</p>
+    </div>
+    <ul>
+      <li>All sorting happens on your phone. No servers, no accounts, no analytics.</li>
+      <li>Your app list is never uploaded or shared.</li>
+      <li>Optional usage access powers "most used" sorting. You see an explanation before you're asked, and it works without it.</li>
+      <li>It never uninstalls apps or deletes app data.</li>
+      <li>No hidden system tricks, root access or accessibility automation. Only standard Android features.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="modes"><div class="wrap">
+  <h2>Two ways to use it</h2>
+  <p class="sub">Android lets you choose your Home app. Smart Desktop never switches it for you.</p>
+  <div class="modes">
+    <div class="mode">
+      <h3>Home screen mode</h3>
+      <div class="for">Full experience</div>
+      <ul>
+        <li>Smart Desktop becomes your home screen</li>
+        <li>Folders, dock, widgets, app drawer and search</li>
+        <li>Drag-and-drop, lock icons in place, haptic feedback</li>
+        <li>You confirm the switch in Android's own dialog, and one button switches back</li>
+      </ul>
+    </div>
+    <div class="mode">
+      <h3>Companion mode</h3>
+      <div class="for">Keep your current launcher</div>
+      <ul>
+        <li>Browse every app by category with search</li>
+        <li>Pin category folders to your existing home screen</li>
+        <li>Clean-up suggestions and duplicate detection</li>
+        <li>Works alongside Samsung One UI, Pixel and other launchers</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Honest about the limits</h2>
+  <p class="sub">The app never claims to do something it can't.</p>
+  <div class="honest">
+    <ul>
+      <li>Android doesn't let any app rearrange another launcher's icons. Fully automatic organizing needs Home screen mode.</li>
+      <li>Widgets keep the position you give them and can't be resized yet.</li>
+      <li>"Most used" uses time spent in each app and when you last used it, because Android doesn't report launch counts.</li>
+      <li>There's no iPhone version. iOS doesn't allow apps to read or arrange the home screen.</li>
+    </ul>
+  </div>
+  <p class="he" style="margin-top:32px;color:var(--muted)">Smart Desktop מסדר את מסך הבית שלך בתיקיות לפי קטגוריות, מציג תצוגה מקדימה לפני כל שינוי ומאפשר לבטל בלחיצה אחת. כל המידע נשאר במכשיר.</p>
+</div></section>
+
+<footer><div class="wrap">
+  Smart Desktop · An Android app built with Kotlin, Jetpack Compose and Material 3. The source code is private.
+</div></footer>
+</body>
+</html>
